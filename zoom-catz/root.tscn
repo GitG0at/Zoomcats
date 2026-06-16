@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://dvhi1cyfxwr56"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vho56"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_vho56"]
+material = SubResource("ShaderMaterial_vho56")
+size = Vector2(20, 20)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pq8q7"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_pyidc"]
+
+[sub_resource type="GDScript" id="GDScript_vho56"]
+script/source = "extends CharacterBody3D
+
+
+const SPEED = 5.0
+const JUMP_VELOCITY = 4.5
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")
+	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		velocity.x = direction.x * SPEED
+		velocity.z = direction.z * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vho56"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_pq8q7"]
+
+[node name="root" type="Node" unique_id=1313736812]
+
+[node name="systems" type="Node" parent="." unique_id=1517690054]
+
+[node name="world" type="Node3D" parent="." unique_id=1958112582]
+
+[node name="Camera3D" type="Camera3D" parent="world" unique_id=1327412850]
+transform = Transform3D(1, 0, 0, 0, 0.60452956, 0.7965827, 0, -0.7965827, 0.60452956, -0.19672775, 6.384084, 8.763461)
+
+[node name="SpotLight3D" type="SpotLight3D" parent="world" unique_id=1328693286]
+transform = Transform3D(0.60279655, 0.2626363, -0.75343126, 0.54136914, 0.5590412, 0.6280068, 0.58613646, -0.78644466, 0.1948049, -4.061372, 2.487791, -1.015801)
+light_energy = 8.445
+light_indirect_energy = 5.699
+light_volumetric_fog_energy = 4.394
+light_bake_mode = 1
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="world" unique_id=1910722303]
+mesh = SubResource("PlaneMesh_vho56")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="world/MeshInstance3D" unique_id=1719235941]
+physics_material_override = SubResource("PhysicsMaterial_pq8q7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/MeshInstance3D/StaticBody3D" unique_id=2026866387]
+shape = SubResource("WorldBoundaryShape3D_pyidc")
+
+[node name="CharacterBody3D" type="CharacterBody3D" parent="world" unique_id=99878328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115091324, 1.6883717, 0)
+script = SubResource("GDScript_vho56")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/CharacterBody3D" unique_id=1625762372]
+shape = SubResource("CapsuleShape3D_vho56")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="world/CharacterBody3D" unique_id=1075263322]
+mesh = SubResource("CapsuleMesh_pq8q7")
+
+[node name="GUI" type="CanvasLayer" parent="." unique_id=982912461]
